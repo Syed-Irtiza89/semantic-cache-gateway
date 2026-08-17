@@ -1,0 +1,35 @@
+@Gateway_HostAddress = http://localhost:5176
+
+### Status
+GET {{Gateway_HostAddress}}/v1/status
+Accept: application/json
+
+### Query (demo tenant)
+POST {{Gateway_HostAddress}}/v1/query
+Content-Type: application/json
+X-Tenant-Id: demo
+X-Acl-Ids: 1,2
+
+{
+  "query": "How do I reset my password?",
+  "similarityThreshold": 0.55
+}
+
+### Invalidate by dependency
+POST {{Gateway_HostAddress}}/v1/invalidate
+Content-Type: application/json
+
+{
+  "tenantId": "demo",
+  "dependencyIds": ["doc:reset"],
+  "newGeneration": 2
+}
+
+### Compact tenant
+POST {{Gateway_HostAddress}}/v1/compact/demo?force=true
+
+### Stats
+GET {{Gateway_HostAddress}}/v1/stats?tenantId=demo
+
+### Seed mock corpus
+POST {{Gateway_HostAddress}}/v1/seed

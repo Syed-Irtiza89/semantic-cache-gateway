@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "description": "Place MiniLM ONNX weights here after running scripts/export_minilm_onnx.py",
+  "expected_files": ["model.onnx", "tokenizer.json"],
+  "env": "SEMANTIC_ONNX_MODEL=models/minilm/model.onnx",
+  "cargo_feature": "onnx"
+}

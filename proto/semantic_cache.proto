@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package semantic.cache.v1;
+
+option csharp_namespace = "SemanticCache.V1";
+
+// High-performance semantic cache engine (Rust data plane).
+service SemanticCache {
+  // Embed + HNSW search with ACL filter. Returns hit if cosine >= threshold.
+  rpc Search(SearchRequest) returns (SearchResponse);
+
+  // Insert or refresh a cached completion for a tenant shard.
+  rpc Upsert(UpsertRequest) returns (UpsertResponse);
+
+  // Tombstone entries depending on updated document IDs (no live rebuild).
+  rpc Invalidate(InvalidateRequest) returns (InvalidateResponse);
+
+  // Rebuild a tenant shard offline and atomically swap the HNSW root.
+  rpc Compact(CompactRequest) returns (CompactResponse);
+
+  // Engine health / shard stats for ops.
+  rpc Stats(StatsRequest) returns (StatsResponse);
+}
+
+message SearchRequest {
+  string tenant_id = 1;
+  string query = 2;
+  // Precomputed embedding (optional). If empty, engine embeds `query`.
+  repeated float embedding = 3;
+  // Caller row / capability IDs permitted by RLS (sorted unique).
+  repeated uint64 acl_ids = 4;
+  float similarity_threshold = 5;
+  uint32 top_k = 6;
+  // Exact semantic-key short-circuit (normalized intent fingerprint).
+  string semantic_key = 7;
+}
+
+message SearchResponse {
+  bool hit = 1;
+  string entry_id = 2;
+  string completion = 3;
+  float similarity = 4;
+  uint64 latency_ns = 5;
+  string miss_reason = 6;
+}
+
+message UpsertRequest {
+  string tenant_id = 1;
+  string entry_id = 2;
+  string query = 3;
+  repeated float embedding = 4;
+  string completion = 5;
+  repeated uint64 acl_ids = 6;
+  // Document IDs this completion depends on (for targeted invalidation).
+  repeated string dependency_ids = 7;
+  uint64 generation = 8;
+  string semantic_key = 9;
+  string content_hash = 10;
+}
+
+message UpsertResponse {
+  bool ok = 1;
+  string entry_id = 2;
+  uint32 live_entries = 3;
+}
+
+message InvalidateRequest {
+  string tenant_id = 1;
+  // Tombstone all entries depending on these document IDs with generation < new_generation.
+  repeated string dependency_ids = 2;
+  uint64 new_generation = 3;
+  // If true, tombstone every entry for the tenant (rare full flush).
+  bool flush_tenant = 4;
+}
+
+message InvalidateResponse {
+  uint32 tombstoned = 1;
+  float tombstone_ratio = 2;
+  bool compact_recommended = 3;
+}
+
+message CompactRequest {
+  string tenant_id = 1;
+  // Force compact even below threshold.
+  bool force = 2;
+}
+
+message CompactResponse {
+  bool ok = 1;
+  uint32 entries_before = 2;
+  uint32 entries_after = 3;
+  uint64 duration_ns = 4;
+}
+
+message StatsRequest {
+  string tenant_id = 1; // empty = all tenants
+}
+
+message StatsResponse {
+  repeated TenantStats tenants = 1;
+}
+
+message TenantStats {
+  string tenant_id = 1;
+  uint32 live_entries = 2;
+  uint32 tombstoned_entries = 3;
+  float tombstone_ratio = 4;
+  uint64 search_count = 5;
+  uint64 hit_count = 6;
+}

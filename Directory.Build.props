@@ -1,0 +1,9 @@
+<Project>
+  <!-- Prefer vendored protoc when present (Windows App Control often blocks NuGet's protoc). -->
+  <PropertyGroup>
+    <_LocalProtoc>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)tools\protoc\bin\protoc.exe'))</_LocalProtoc>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(_LocalProtoc)')">
+    <Protobuf_ProtocFullPath>$(_LocalProtoc)</Protobuf_ProtocFullPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,34 @@
+## Build outputs
+**/bin/
+**/obj/
+**/target/
+**/out/
+**/.vs/
+**/.idea/
+*.user
+*.suo
+*.pdb
+*.log
+.DS_Store
+Thumbs.db
+
+## Secrets / local env
+.env
+.env.*
+!.env.example
+**/appsettings.*.local.json
+
+## Models (download / export locally)
+models/minilm/*.onnx
+models/minilm/*.bin
+models/minilm/tokenizer*
+!models/minilm/README.json
+
+## Vendored tooling (large binaries — install via docs/build-windows.md)
+tools/protoc/
+
+## Test / coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml

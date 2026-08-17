@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/contracts/">
+    <Project Path="contracts/SemanticCache.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/gateway/">
+    <Project Path="gateway/Gateway.csproj" />
+  </Folder>
+  <Folder Name="/invalidation/">
+    <Project Path="invalidation/Invalidation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Gateway.Tests/Gateway.Tests.csproj" />
+  </Folder>
+</Solution>
